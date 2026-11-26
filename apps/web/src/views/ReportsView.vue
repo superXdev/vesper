@@ -23,8 +23,9 @@ const ready = computed(() => (items.value ?? []).filter(r => r.latestRun && (r.l
 </script>
 
 <template>
-  <h1 class="font-display text-3xl text-ink">Reports</h1>
-  <p class="mt-2 max-w-prose text-mist">Download a research for leadership, a client or your own notes. The brief covers the essentials; the detailed version adds the comparison, all limitations and the evidence table.</p>
+  <div>
+  <h1 class="rise font-display text-4xl text-ink">Reports</h1>
+  <p class="rise mt-2 max-w-prose text-mist" style="--i: 1">Download a research for leadership, a client or your own notes. The brief covers the essentials; the detailed version adds the comparison, all limitations and the evidence table.</p>
 
   <div class="mt-8">
     <StateBlock v-if="error" kind="error" title="Couldn't load research" :detail="error"><button type="button" class="btn-secondary" @click="load">Try again</button></StateBlock>
@@ -33,7 +34,7 @@ const ready = computed(() => (items.value ?? []).filter(r => r.latestRun && (r.l
       <RouterLink to="/" class="btn-primary">Research a company</RouterLink>
     </StateBlock>
     <ul v-else class="divide-y divide-line rounded-card border border-line bg-dusk">
-      <li v-for="r in ready" :key="r.id" class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+      <li v-for="(r, n) in ready" :key="r.id" class="rise flex flex-col gap-3 p-4 transition-colors duration-150 hover:bg-twilight/50 lg:flex-row lg:items-center lg:justify-between" :style="{ '--i': Math.min(n, 8) }">
         <div>
           <p class="font-medium text-ink">{{ r.target.name }}<template v-if="r.competitors.length"> vs {{ r.competitors.map(c => c.name).join(', ') }}</template></p>
           <p class="text-sm text-fog">Latest run {{ formatDate(r.latestRun?.finishedAt ?? r.latestRun?.createdAt) }}</p>
@@ -45,5 +46,6 @@ const ready = computed(() => (items.value ?? []).filter(r => r.latestRun && (r.l
         </div>
       </li>
     </ul>
+  </div>
   </div>
 </template>

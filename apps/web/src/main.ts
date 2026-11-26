@@ -1,4 +1,5 @@
-import '@fontsource-variable/fraunces'
+// "full" includes Fraunces' SOFT and WONK axes, which the display voice uses (DESIGN.md).
+import '@fontsource-variable/fraunces/full.css'
 import '@fontsource/ibm-plex-sans/400.css'
 import '@fontsource/ibm-plex-sans/500.css'
 import '@fontsource/ibm-plex-sans/600.css'
@@ -10,10 +11,12 @@ import { createPinia } from 'pinia'
 
 import App from './App.vue'
 import router from './router'
+import { vLantern } from './directives'
 
 const app = createApp(App)
 
 app.use(createPinia())
 app.use(router)
+app.directive('lantern', vLantern)
 
 app.mount('#app')

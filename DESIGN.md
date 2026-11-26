@@ -6,13 +6,13 @@ This file records the visual direction for the Vesper web app. Answers marked "O
 
 - **Personality (Owner):** seamless and professional.
 - **Theme (Owner):** dark only, with a Halloween character.
-- **Interpretation (Agent pick):** the Halloween character is carried by color alone: a deep purple night with a pumpkin-orange accent. No bats, pumpkins, cobwebs or other decorations, so the app stays professional.
+- **Interpretation (Owner, revised):** Halloween as atmosphere, not costume. A deep purple night with a pumpkin-orange accent, slow fog behind the page, a moonrise glow behind each screen's focal point, a lantern light that follows the pointer over openable cards, and the ghost logo reacting to what Vesper is doing. No bats, pumpkins, cobwebs or other props, so evidence and reports still read as professional.
 - **Logo (Owner):** the "Night Visitor" ghost (concept A). Pumpkin symbol with an ink Fraunces wordmark. Files and usage rules are in `brand/logo/GUIDELINES.md`.
 - **References (Owner):** none, in either direction.
 
 ## Dials
 
-Dial: ENERGY 2 / RHYTHM 2 / MOTION 2
+Dial: ENERGY 2 / RHYTHM 2 / MOTION 3 (Owner)
 
 ## Palette
 
@@ -63,4 +63,21 @@ Evidence citations are the product's signature: every claim carries small mono c
 
 - **Radius:** 6px for controls and chips, 10px for cards. Nothing is pill-shaped except status dots.
 - **Shadow:** none on cards. One shadow, on the evidence drawer only, because it sits above the page.
-- **Motion:** 150ms color and border transitions on hover and focus. The evidence drawer slides in (200ms). Progress steps change state without animation loops. Motion is disabled under `prefers-reduced-motion`.
+- **Atmosphere doses:** fog on the page background only. One moonrise glow per screen, behind the focal element. Lantern light only on cards that open something. The candle flicker only on the primary (pumpkin) button, and only while it is hovered.
+
+## Motion (Agent pick, Owner set MOTION 3)
+
+Every motion answers a question for the user:
+
+| Motion | Purpose |
+| --- | --- |
+| Page rise (280ms) and research tabs sliding left or right | Shows where you went and in which direction |
+| Sliding tab and nav indicator | Shows which section is active as it changes |
+| Staggered rise of cards on first view (70ms apart) | Reads the page in priority order: top insight first |
+| Signal bars filling in | Draws the eye to channel strength once, on arrival |
+| Evidence drawer on a spring | Confirms the drawer belongs to the claim you clicked |
+| Ghost eyes following the pointer | The brand mark feels present; it is the only idle motion |
+| Ghost searching (bobbing, eyes scanning) | Shown only while a research run is working; stops when it finishes |
+| Candle flicker on the primary button hover | Marks the one key action |
+
+Rules: no motion loops except the fog drift (slow, background) and the searching ghost (only while work is running). Easing is `--ease-out` for entering and `--ease-in` for leaving. Everything above is off under `prefers-reduced-motion`; state changes still happen, without movement.

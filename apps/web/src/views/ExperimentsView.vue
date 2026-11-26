@@ -2,6 +2,7 @@
 // Experiment workspace (spec §19): the bridge from intelligence to action.
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { motion } from 'motion-v'
 import type { ExperimentDto, ExperimentStatus } from '@vesper/core/types'
 import { api } from '@/api'
 import EvidenceChips from '@/components/EvidenceChips.vue'
@@ -35,6 +36,7 @@ async function load() {
 onMounted(load)
 
 const shown = computed(() => (items.value ?? []).filter(e => filter.value === 'all' || e.status === filter.value))
+const ratio = (e: ExperimentDto) => (e.tasks.length ? e.tasks.filter(t => t.done).length / e.tasks.length : 0)
 const progress = (e: ExperimentDto) => `${e.tasks.filter(t => t.done).length} of ${e.tasks.length} tasks done`
 
 async function save(e: ExperimentDto, patch: Parameters<typeof api.updateExperiment>[1]) {
@@ -59,8 +61,9 @@ async function remove(e: ExperimentDto) {
 </script>
 
 <template>
-  <h1 class="font-display text-3xl text-ink">Experiments</h1>
-  <p class="mt-2 text-mist">Opportunities you've turned into tests. Each keeps the evidence it was based on.</p>
+  <div>
+  <h1 class="rise font-display text-4xl text-ink">Experiments</h1>
+  <p class="rise mt-2 text-mist" style="--i: 1">Opportunities you've turned into tests. Each keeps the evidence it was based on.</p>
 
   <div class="mt-8">
     <StateBlock v-if="error" kind="error" title="Couldn't load experiments" :detail="error"><button type="button" class="btn-secondary" @click="load">Try again</button></StateBlock>
@@ -70,23 +73,29 @@ async function remove(e: ExperimentDto) {
     </StateBlock>
 
     <template v-else>
-      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+      <div class="inline-flex max-w-full flex-wrap gap-1 rounded-card border border-line bg-dusk p-1" role="group" aria-label="Filter by status">
         <button
           v-for="f in [{ id: 'all', label: 'All' }, ...statuses]"
           :key="f.id"
           type="button"
-          class="min-h-11 rounded-control border px-3 text-sm transition-colors duration-150"
-          :class="filter === f.id ? 'border-violet bg-twilight text-ink' : 'border-line text-mist hover:text-ink'"
+          class="relative min-h-11 rounded-control px-3 text-sm transition-colors duration-150"
+          :class="filter === f.id ? 'text-ink' : 'text-mist hover:text-ink'"
           :aria-pressed="filter === f.id"
           @click="filter = f.id as typeof filter"
         >
-          {{ f.label }}
+          <motion.span
+            v-if="filter === f.id"
+            layout-id="experiment-filter"
+            class="absolute inset-0 rounded-control border border-edge bg-twilight"
+            :transition="{ type: 'spring', stiffness: 420, damping: 34 }"
+          />
+          <span class="relative">{{ f.label }}</span>
         </button>
       </div>
       <p v-if="!shown.length" class="mt-6 text-mist">No experiments with this status.</p>
 
-      <ul class="mt-6 space-y-4">
-        <li v-for="e in shown" :id="e.id" :key="e.id" class="card scroll-mt-6 p-5">
+      <TransitionGroup name="item" tag="ul" class="mt-6 space-y-4">
+        <li v-for="e in shown" :id="e.id" :key="e.id" class="card scroll-mt-[calc(var(--header-h)+1rem)] p-5 sm:p-6" :class="route.hash === `#${e.id}` ? 'border-pumpkin/60' : ''">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
               <p class="text-sm text-fog">
@@ -111,11 +120,14 @@ async function remove(e: ExperimentDto) {
 
           <fieldset v-if="e.tasks.length" class="mt-5">
             <legend class="text-sm font-medium text-ink">Tasks <span class="font-normal text-fog">({{ progress(e) }})</span></legend>
+            <div class="mt-2 h-1 overflow-hidden rounded-full bg-twilight" aria-hidden="true">
+              <div class="h-full rounded-full bg-moss transition-[width] duration-500 ease-out" :style="{ width: `${ratio(e) * 100}%` }" />
+            </div>
             <ul class="mt-2 space-y-1">
               <li v-for="(t, i) in e.tasks" :key="i">
                 <label class="flex min-h-11 cursor-pointer items-center gap-3">
                   <input type="checkbox" class="size-4 accent-violet" :checked="t.done" @change="toggleTask(e, i)" />
-                  <span :class="t.done ? 'text-fog line-through' : 'text-ink'">{{ t.text }}</span>
+                  <span class="transition-colors duration-200" :class="t.done ? 'text-fog line-through' : 'text-ink'">{{ t.text }}</span>
                 </label>
               </li>
             </ul>
@@ -128,7 +140,8 @@ async function remove(e: ExperimentDto) {
           <RouterLink v-if="e.researchId" :to="{ name: 'opportunities', params: { id: e.researchId } }" class="link mt-3 inline-block text-sm">Open the research</RouterLink>
           <p v-if="rowError[e.id]" class="mt-2 text-sm text-blood" role="alert">{{ rowError[e.id] }}</p>
         </li>
-      </ul>
+      </TransitionGroup>
     </template>
+  </div>
   </div>
 </template>

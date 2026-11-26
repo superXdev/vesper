@@ -44,8 +44,9 @@ const running = (s: string | null) => s === 'queued' || s === 'running' || s ===
 </script>
 
 <template>
-  <h1 class="font-display text-3xl text-ink">Monitor</h1>
-  <p class="mt-2 max-w-prose text-mist">Companies you watch, with the material changes from their latest research. Refresh a company to check it again. Scheduled checks come later.</p>
+  <div>
+  <h1 class="rise font-display text-4xl text-ink">Monitor</h1>
+  <p class="rise mt-2 max-w-prose text-mist" style="--i: 1">Companies you watch, with the material changes from their latest research. Refresh a company to check it again. Scheduled checks come later.</p>
   <p v-if="actionError" class="mt-3 text-blood" role="alert">{{ actionError }}</p>
 
   <div class="mt-8">
@@ -54,12 +55,12 @@ const running = (s: string | null) => s === 'queued' || s === 'running' || s ===
     <StateBlock v-else-if="!items.length" kind="empty" title="You're not watching any companies" detail="Open a research and choose Watch to follow a company here.">
       <RouterLink to="/research" class="btn-secondary">Go to research</RouterLink>
     </StateBlock>
-    <ul v-else class="space-y-4">
-      <li v-for="m in items" :key="m.company.id" class="card p-5">
+    <TransitionGroup v-else name="item" tag="ul" class="space-y-4">
+      <li v-for="(m, n) in items" :key="m.company.id" class="card rise p-5 sm:p-6" :style="{ '--i': Math.min(n, 6) }">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 class="text-lg font-medium text-ink">{{ m.company.name }} <span class="text-sm font-normal text-fog">{{ m.company.domain }}</span></h2>
-            <p class="text-sm text-fog">{{ running(m.runStatus) ? 'Checking now…' : m.lastCheckedAt ? `Last checked ${relativeTime(m.lastCheckedAt)}` : 'Not checked yet' }}</p>
+            <h2 class="font-display text-xl text-ink">{{ m.company.name }} <span class="font-sans text-sm font-normal text-fog">{{ m.company.domain }}</span></h2>
+            <p class="flex items-center gap-2 text-sm text-fog"><span class="size-2 rounded-full" :class="running(m.runStatus) ? 'animate-pulse bg-violet' : m.changes.length ? 'bg-pumpkin' : 'bg-edge'" aria-hidden="true" />{{ running(m.runStatus) ? 'Checking now…' : m.lastCheckedAt ? `Last checked ${relativeTime(m.lastCheckedAt)}` : 'Not checked yet' }}</p>
           </div>
           <div class="flex gap-2">
             <button v-if="m.researchId" type="button" class="btn-secondary" :disabled="busy === m.company.id || running(m.runStatus)" @click="refresh(m)">Check again</button>
@@ -75,6 +76,7 @@ const running = (s: string | null) => s === 'queued' || s === 'running' || s ===
         <p v-else class="mt-4 text-mist">{{ m.hasPrevious ? 'No material changes.' : 'Only one snapshot so far. Check again later to see changes.' }}</p>
         <RouterLink v-if="m.researchId" :to="{ name: m.changes.length ? 'changes' : 'overview', params: { id: m.researchId } }" class="link mt-3 inline-block text-sm">Open research</RouterLink>
       </li>
-    </ul>
+    </TransitionGroup>
+  </div>
   </div>
 </template>

@@ -23,6 +23,15 @@
 
   --radius-control: 6px;
   --radius-card: 10px;
+
+  /* One easing family for the whole app: quick start, soft landing. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Height of the sticky app header (App.vue); the research section nav sticks just below it. */
+:root {
+  --header-h: 65px;
 }
 
 @layer base {
@@ -32,9 +41,17 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--color-line) transparent;
   }
   body {
     min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* The display voice: Fraunces with its soft and "wonky" axes on. The slightly
+     uneven, candle-lit serif carries the Halloween character in type instead of props. */
+  .font-display {
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    letter-spacing: -0.01em;
   }
   :focus-visible {
     outline: 2px solid var(--color-violet);
@@ -48,25 +65,29 @@
 
 /* Component classes. @utility (not @layer) so they can be composed with @apply in Tailwind v4. */
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
+/* The accent: one primary action per screen (DESIGN.md). */
 @utility btn-primary {
-  @apply btn bg-pumpkin text-ember hover:brightness-110;
+  @apply btn bg-pumpkin text-ember;
+  &:hover:not(:disabled) {
+    animation: candle 1.8s ease-in-out infinite;
+  }
 }
 @utility btn-secondary {
-  @apply btn border border-edge text-ink hover:bg-twilight;
+  @apply btn border border-edge text-ink hover:border-mist hover:bg-twilight;
 }
 @utility btn-quiet {
   @apply btn px-3 text-mist hover:bg-twilight hover:text-ink;
 }
 @utility link {
-  @apply text-violet underline decoration-violet/40 underline-offset-4 hover:decoration-violet;
+  @apply text-violet underline decoration-violet/40 underline-offset-4 transition-colors duration-150 hover:decoration-violet;
 }
 @utility card {
   @apply rounded-card border border-line bg-dusk;
 }
 @utility input {
-  @apply min-h-11 w-full rounded-control border border-edge bg-twilight px-3 text-ink placeholder:text-fog transition-colors duration-150 focus:border-violet focus:outline-none focus-visible:outline-2 focus-visible:outline-violet;
+  @apply min-h-11 w-full rounded-control border border-edge bg-twilight px-3 text-ink placeholder:text-fog transition-[border-color,box-shadow] duration-150 focus:border-violet focus:shadow-[0_0_0_3px_rgb(167_139_250/0.18)] focus:outline-none focus-visible:outline-2 focus-visible:outline-violet;
 }
 @utility field-label {
   @apply mb-1.5 block text-sm font-medium text-mist;
@@ -74,8 +95,139 @@
 @utility section-title {
   @apply text-sm font-semibold text-mist;
 }
+@utility eyebrow {
+  @apply text-sm text-fog;
+}
 
-/* .btn-primary is the accent: one primary action per screen (DESIGN.md). */
+/* Lantern: a soft pumpkin light that follows the pointer across a clickable card
+   (set by v-lantern). It marks what can be opened. Only on link cards. */
+@utility lantern {
+  position: relative;
+  isolation: isolate;
+  transition: border-color 150ms, transform 200ms var(--ease-out);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 250ms;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(242 140 40 / 0.11), transparent 65%);
+  }
+  &:hover {
+    border-color: var(--color-edge);
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Moonrise: the glow behind the one focal element of a screen (dose: one per screen). */
+@utility moonrise {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -18%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(242 140 40 / 0.2), rgb(167 139 250 / 0.06) 55%, transparent);
+  }
+}
+
+/* Staggered entrance. Set --i on each item to order the reveal. */
+@utility rise {
+  animation: rise 560ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes candle {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgb(242 140 40 / 0.55), 0 8px 26px -8px rgb(242 140 40 / 0.6);
+  }
+  35% {
+    box-shadow: 0 0 0 1px rgb(242 140 40 / 0.4), 0 8px 20px -8px rgb(242 140 40 / 0.4);
+  }
+  60% {
+    box-shadow: 0 0 0 1px rgb(242 140 40 / 0.6), 0 10px 30px -8px rgb(242 140 40 / 0.7);
+  }
+}
+@keyframes fog-drift-a {
+  to {
+    transform: translate3d(8vw, 3vh, 0) scale(1.08);
+  }
+}
+@keyframes fog-drift-b {
+  to {
+    transform: translate3d(-10vw, -4vh, 0) scale(1.12);
+  }
+}
+
+/* Route transitions: the new page rises in, the old one fades out quickly. */
+.page-enter-active {
+  transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+}
+.page-leave-active {
+  transition: opacity 140ms var(--ease-in), transform 140ms var(--ease-in);
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* Research sections slide in the direction of the tab you picked. */
+.tab-next-enter-active,
+.tab-prev-enter-active {
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+}
+.tab-next-leave-active,
+.tab-prev-leave-active {
+  transition: opacity 120ms var(--ease-in), transform 120ms var(--ease-in);
+}
+.tab-next-enter-from {
+  opacity: 0;
+  transform: translateX(18px);
+}
+.tab-next-leave-to {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+.tab-prev-enter-from {
+  opacity: 0;
+  transform: translateX(-18px);
+}
+.tab-prev-leave-to {
+  opacity: 0;
+  transform: translateX(10px);
+}
+
+/* List items (competitor fields, filters) enter and leave in place. */
+.item-enter-active,
+.item-leave-active {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.item-enter-from,
+.item-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.item-move {
+  transition: transform 240ms var(--ease-out);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

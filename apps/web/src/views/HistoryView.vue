@@ -20,35 +20,44 @@ async function load() {
 onMounted(load)
 
 const statusClass = (s?: string) => (s === 'completed' ? 'text-moss' : s === 'partial' ? 'text-wax' : s === 'failed' ? 'text-blood' : 'text-mist')
+const dot = (s?: string) => (s === 'completed' ? 'bg-moss' : s === 'partial' ? 'bg-wax' : s === 'failed' ? 'bg-blood' : s === 'queued' || s === 'running' || s === 'analyzing' ? 'bg-violet animate-pulse' : 'bg-edge')
 </script>
 
 <template>
-  <h1 class="font-display text-3xl text-ink">Research</h1>
-  <p class="mt-2 text-mist">Every company you've researched, newest first.</p>
+  <div>
+    <header class="rise flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="font-display text-4xl text-ink">Research</h1>
+        <p class="mt-2 text-mist">Every company you've researched, newest first.</p>
+      </div>
+    </header>
 
-  <div class="mt-8">
-    <StateBlock v-if="error" kind="error" title="Couldn't load your research" :detail="error"><button type="button" class="btn-secondary" @click="load">Try again</button></StateBlock>
-    <StateBlock v-else-if="!items" kind="loading" title="Loading research…" />
-    <StateBlock v-else-if="!items.length" kind="empty" title="No research yet" detail="Start with one company website. You can add competitors before it runs.">
-      <RouterLink to="/" class="btn-primary">Research a company</RouterLink>
-    </StateBlock>
-    <ul v-else class="divide-y divide-line rounded-card border border-line bg-dusk">
-      <li v-for="r in items" :key="r.id">
-        <RouterLink :to="{ name: 'overview', params: { id: r.id } }" class="flex flex-col gap-1 p-4 transition-colors duration-150 hover:bg-twilight sm:flex-row sm:items-center sm:justify-between">
-          <div class="min-w-0">
-            <p class="font-medium text-ink">
-              {{ r.target.name }} <span class="font-normal text-fog">{{ r.target.domain }}</span>
-            </p>
+    <div class="mt-8">
+      <StateBlock v-if="error" kind="error" title="Couldn't load your research" :detail="error"><button type="button" class="btn-secondary" @click="load">Try again</button></StateBlock>
+      <StateBlock v-else-if="!items" kind="loading" title="Loading research…" />
+      <StateBlock v-else-if="!items.length" kind="empty" title="No research yet" detail="Start with one company website. You can add competitors before it runs.">
+        <RouterLink to="/" class="btn-primary">Research a company</RouterLink>
+      </StateBlock>
+      <ul v-else class="grid gap-3 md:grid-cols-2">
+        <li v-for="(r, n) in items" :key="r.id" class="rise" :style="{ '--i': Math.min(n, 8) }">
+          <RouterLink v-lantern :to="{ name: 'overview', params: { id: r.id } }" class="card lantern flex h-full flex-col gap-3 p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-display text-xl text-ink">{{ r.target.name }}</p>
+                <p class="text-sm text-fog">{{ r.target.domain }}</p>
+              </div>
+              <span class="inline-flex shrink-0 items-center gap-2 text-sm" :class="statusClass(r.latestRun?.status)">
+                <span class="size-2 rounded-full" :class="dot(r.latestRun?.status)" aria-hidden="true" />
+                {{ r.latestRun ? runStatusLabel[r.latestRun.status] : 'Not started' }}
+              </span>
+            </div>
             <p class="truncate text-sm text-mist">
               {{ scopeLabel[r.scope] }}<template v-if="r.competitors.length"> · vs {{ r.competitors.map(c => c.name).join(', ') }}</template>
             </p>
-          </div>
-          <div class="text-sm sm:text-right">
-            <p :class="statusClass(r.latestRun?.status)">{{ r.latestRun ? runStatusLabel[r.latestRun.status] : 'Not started' }}</p>
-            <p class="text-fog">{{ relativeTime(r.latestRun?.createdAt ?? r.createdAt) }} · {{ r.runCount }} {{ r.runCount === 1 ? 'run' : 'runs' }}</p>
-          </div>
-        </RouterLink>
-      </li>
-    </ul>
+            <p class="mt-auto text-sm text-fog">{{ relativeTime(r.latestRun?.createdAt ?? r.createdAt) }} · {{ r.runCount }} {{ r.runCount === 1 ? 'run' : 'runs' }}</p>
+          </RouterLink>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>

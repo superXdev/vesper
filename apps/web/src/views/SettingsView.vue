@@ -21,8 +21,9 @@ onMounted(load)
 </script>
 
 <template>
-  <h1 class="font-display text-3xl text-ink">Settings</h1>
-  <p class="mt-2 max-w-prose text-mist">These settings come from the <code class="font-mono text-sm text-ink">.env</code> file at the repo root. Edit it and restart <code class="font-mono text-sm text-ink">pnpm dev</code> to change them.</p>
+  <div>
+  <h1 class="rise font-display text-4xl text-ink">Settings</h1>
+  <p class="rise mt-2 max-w-prose text-mist" style="--i: 1">These settings come from the <code class="font-mono text-sm text-ink">.env</code> file at the repo root. Edit it and restart <code class="font-mono text-sm text-ink">pnpm dev</code> to change them.</p>
 
   <div class="mt-8 space-y-10">
     <StateBlock v-if="error" kind="error" title="Couldn't load settings" :detail="error"><button type="button" class="btn-secondary" @click="load">Try again</button></StateBlock>
@@ -31,10 +32,10 @@ onMounted(load)
       <section aria-labelledby="usage">
         <h2 id="usage" class="section-title">Usage in {{ usage.month }}</h2>
         <dl class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div class="card p-4"><dt class="text-sm text-fog">Research runs</dt><dd class="mt-1 text-xl text-ink">{{ usage.runs }}</dd></div>
-          <div class="card p-4"><dt class="text-sm text-fog">Company snapshots</dt><dd class="mt-1 text-xl text-ink">{{ usage.companiesResearched }}</dd></div>
-          <div class="card p-4"><dt class="text-sm text-fog">Scrape Creators credits</dt><dd class="mt-1 text-xl text-ink">{{ usage.scrapeCreatorsCredits }}</dd></div>
-          <div class="card p-4"><dt class="text-sm text-fog">Saved companies</dt><dd class="mt-1 text-xl text-ink">{{ usage.savedCompanies }}</dd></div>
+          <div class="card p-4"><dt class="text-sm text-fog">Research runs</dt><dd class="mt-1 font-display text-3xl text-ink tabular-nums">{{ usage.runs }}</dd></div>
+          <div class="card p-4"><dt class="text-sm text-fog">Company snapshots</dt><dd class="mt-1 font-display text-3xl text-ink tabular-nums">{{ usage.companiesResearched }}</dd></div>
+          <div class="card p-4"><dt class="text-sm text-fog">Scrape Creators credits</dt><dd class="mt-1 font-display text-3xl text-ink tabular-nums">{{ usage.scrapeCreatorsCredits }}</dd></div>
+          <div class="card p-4"><dt class="text-sm text-fog">Saved companies</dt><dd class="mt-1 font-display text-3xl text-ink tabular-nums">{{ usage.savedCompanies }}</dd></div>
         </dl>
       </section>
 
@@ -57,5 +58,6 @@ onMounted(load)
         </div>
       </section>
     </template>
+  </div>
   </div>
 </template>
