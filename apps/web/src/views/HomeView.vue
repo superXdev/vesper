@@ -323,7 +323,7 @@ const statusClass = (s?: string) => (s === 'completed' ? 'text-moss' : s === 'pa
     </form>
   </div>
 
-  <section v-if="recent.length" class="mx-auto mt-10 max-w-4xl" aria-labelledby="recent">
+  <section v-if="recent.length" class="mx-auto mt-10 max-w-2xl" aria-labelledby="recent">
     <div class="flex items-baseline justify-between gap-4">
       <h2 id="recent" class="section-title">Pick up where you left off</h2>
       <RouterLink to="/research" class="link text-sm">All research</RouterLink>
