@@ -141,10 +141,12 @@ function openai(kind: "openai" | "openai-compatible", model?: string): Provider 
     label: compat ? `OpenAI-compatible (${safeHost(baseURL!)})` : "OpenAI API",
     defaultModel: m,
     async complete(req) {
+      // Compatible gateways often ignore response_format, so the JSON contract must also be in the prompt.
+      const system = compat ? `${req.system}\n\n${jsonInstruction(req.schema)}` : req.system;
       const params = {
         model: req.model ?? m,
         messages: [
-          { role: "system" as const, content: req.system },
+          { role: "system" as const, content: system },
           { role: "user" as const, content: req.user },
         ],
       };
@@ -162,9 +164,43 @@ function openai(kind: "openai" | "openai-compatible", model?: string): Provider 
       }
       const choice = res.choices[0];
       if (choice?.message?.refusal) throw new Error(`The model declined: ${choice.message.refusal}`);
-      return { text: choice?.message?.content ?? "", model: res.model };
+      let text = choice?.message?.content ?? "";
+      // One repair turn if the server still answered in prose or Markdown.
+      if (compat && !looksLikeJson(text) && !req.signal?.aborted) {
+        req.onStatus?.("AI reply was not JSON, asking the model to reformat it");
+        const retry = await client.chat.completions.create(
+          {
+            ...params,
+            messages: [
+              ...params.messages,
+              { role: "assistant", content: text },
+              { role: "user", content: "That reply was not JSON. Return the same analysis as one JSON object matching the schema. No Markdown, no code fences, no other text." },
+            ],
+          },
+          { signal: req.signal },
+        );
+        text = retry.choices[0]?.message?.content ?? text;
+      }
+      return { text, model: res.model };
     },
   };
+}
+
+function jsonInstruction(schema: Record<string, unknown>): string {
+  return `Output format: reply with exactly one JSON object that matches this JSON Schema. Do not use Markdown, code fences or any text outside the JSON.\n${JSON.stringify(schema)}`;
+}
+
+/** True if the text is, or contains, a parseable JSON object (the same leniency as analyze/ai.ts). */
+function looksLikeJson(text: string): boolean {
+  const t = text.trim();
+  const candidate = t.startsWith("{") ? t : t.match(/\{[\s\S]*\}/)?.[0];
+  if (!candidate) return false;
+  try {
+    JSON.parse(candidate);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // ---- Subscription CLIs -------------------------------------------------------------
