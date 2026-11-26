@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795653631824,
+      "tag": "0000_ordinary_shiva",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795654936248,
+      "tag": "0001_massive_enchantress",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795655351748,
+      "tag": "0002_mixed_iron_fist",
+      "breakpoints": true
+    }
+  ]
+}

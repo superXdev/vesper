@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "runs_one_active" ON "runs" USING btree ("research_id") WHERE "runs"."status" in ('queued', 'running', 'analyzing');
