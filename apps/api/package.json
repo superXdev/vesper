@@ -4,18 +4,29 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "dev": "run-p dev:server dev:worker",
+    "dev:server": "tsx watch --clear-screen=false src/index.ts",
+    "dev:worker": "tsx watch --clear-screen=false src/worker.ts",
+    "start": "run-p start:server start:worker",
+    "start:server": "tsx src/index.ts",
+    "start:worker": "tsx src/worker.ts",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "hono": "^4.13.22"
+    "hono": "^4.13.22",
+    "@vesper/core": "workspace:*",
+    "@vesper/db": "workspace:*",
+    "bullmq": "^6.7.10",
+    "ioredis": "^6.1.0",
+    "zod": "^4.6.7",
+    "@hono/zod-validator": "^0.9.1",
+    "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
     "@types/node": "^24.13.4",
     "tsx": "^4.23.15",
-    "typescript": "~6.0.0"
+    "typescript": "~6.0.0",
+    "npm-run-all2": "^9.0.3"
   }
 }

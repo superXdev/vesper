@@ -1,19 +1,24 @@
-import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
-import { cors } from 'hono/cors'
-import { logger } from 'hono/logger'
+import "@vesper/db/env";
+import { serve } from "@hono/node-server";
+import { closeDb } from "@vesper/db";
+import { app } from "./app.js";
+import { closeQueue } from "./queue.js";
 
-const app = new Hono()
+const port = Number(process.env.PORT ?? 3000);
+// No authentication yet (single-workspace MVP), so bind to loopback unless HOST says otherwise.
+const hostname = process.env.HOST ?? "127.0.0.1";
 
-app.use(logger())
-app.use('/api/*', cors({ origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173' }))
+const server = serve({ fetch: app.fetch, port, hostname }, info => {
+  console.log(`API listening on http://${hostname}:${info.port}`);
+});
 
-app.get('/api/health', (c) => c.json({ status: 'ok' }))
+async function shutdown() {
+  server.close();
+  await closeQueue();
+  await closeDb();
+  process.exit(0);
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
 
-const port = Number(process.env.PORT ?? 3000)
-
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`API listening on http://localhost:${info.port}`)
-})
-
-export type AppType = typeof app
+export type { AppType } from "./app.js";
