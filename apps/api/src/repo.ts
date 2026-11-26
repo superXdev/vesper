@@ -127,7 +127,24 @@ export async function listResearch(): Promise<ResearchSummary[]> {
     limit: 200,
     with: { target: true, companies: { with: { company: true }, orderBy: asc(s.researchCompanies.position) }, runs: { orderBy: desc(s.runs.createdAt) } },
   });
-  return rows.map(toSummary);
+  // One extra query for every target's favicon: the newest run per research whose snapshot found one.
+  const runIds = rows.flatMap(r => r.runs.map(run => run.id));
+  const icons = new Map<string, string>();
+  if (runIds.length) {
+    const snaps = await db
+      .select({ runId: s.snapshots.runId, identity: s.snapshots.identity })
+      .from(s.snapshots)
+      .where(and(inArray(s.snapshots.runId, runIds), eq(s.snapshots.role, "target")));
+    for (const sn of snaps) {
+      const url = faviconOf((sn.identity as { logos?: { url: string; source: string; size?: number }[] } | null)?.logos);
+      if (url) icons.set(sn.runId, url);
+    }
+  }
+  return rows.map(r => {
+    const summary = toSummary(r);
+    const run = r.runs.find(x => icons.has(x.id));
+    return { ...summary, target: { ...summary.target, faviconUrl: run ? icons.get(run.id)! : null } };
+  });
 }
 
 function toSummary(r: Awaited<ReturnType<typeof getResearchRow>> & {}): ResearchSummary {

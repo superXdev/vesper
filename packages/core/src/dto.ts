@@ -39,6 +39,8 @@ export interface CompanyRef {
   name: string;
   description?: string | null;
   logoUrl?: string | null;
+  /** The site's own icon from its most recent research that read the website. Set on research list targets. */
+  faviconUrl?: string | null;
   watched: boolean;
 }
 
