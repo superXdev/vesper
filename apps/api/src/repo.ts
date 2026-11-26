@@ -39,6 +39,13 @@ export function normalizeDomain(input: string): { domain: string; name: string }
 
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
+/** The icon the site declares for itself: SVG first, then the largest apple-touch-icon or link rel=icon. */
+function faviconOf(logos?: { url: string; source: string; size?: number }[]): string | null {
+  const score = (l: { url: string; source: string; size?: number }) => (/\.svg(\?|$)/i.test(l.url) ? 1000 : (l.size ?? (l.source === "apple-touch-icon" ? 180 : 32)));
+  const icons = (logos ?? []).filter(l => l.source === "apple-touch-icon" || l.source === "icon");
+  return icons.sort((a, b) => score(b) - score(a))[0]?.url ?? null;
+}
+
 const companyRef = (c: typeof s.companies.$inferSelect): CompanyRef => ({ id: c.id, domain: c.domain, name: c.name, description: c.description, logoUrl: c.logoUrl, watched: c.watched });
 
 const runSummary = (r: typeof s.runs.$inferSelect): RunSummary => ({
@@ -188,6 +195,7 @@ export async function getRun(runId: string): Promise<RunDetail> {
       prefix: sn.prefix,
       status: sn.status,
       logoUrl: (sn.identity as { logo?: string } | null)?.logo ?? sn.company.logoUrl,
+      faviconUrl: faviconOf((sn.identity as { logos?: { url: string; source: string; size?: number }[] } | null)?.logos),
       areas: [...sn.sourceRuns]
         .sort((a, b) => AREAS.indexOf(a.area as Area) - AREAS.indexOf(b.area as Area))
         .map(sr => ({ area: sr.area, label: AREA_LABELS[sr.area] ?? sr.area, status: sr.status, reason: sr.reason, evidenceCount: n(sn.id, sr.area) })),

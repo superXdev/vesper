@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { motion } from 'motion-v'
 import { api } from '@/api'
-import VesperGhost from '@/components/VesperGhost.vue'
+import SiteIcon from '@/components/SiteIcon.vue'
 import ResearchProgress from '@/components/ResearchProgress.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { engineLabel, formatDateTime, plural, runStatusLabel } from '@/format'
@@ -47,6 +47,8 @@ const run = computed(() => store.run)
 const shown = computed(() => store.shownRun)
 const firstRunInProgress = computed(() => store.running && !store.analysis)
 const terminalNoResult = computed(() => run.value && !store.running && !run.value.analysis)
+/** The target's own favicon from the run on screen (or the one in progress), if its website was read. */
+const targetIcon = computed(() => (shown.value ?? run.value)?.progress.find(p => p.role === 'target')?.faviconUrl ?? null)
 
 async function act(fn: () => Promise<unknown>) {
   actionError.value = null
@@ -87,7 +89,7 @@ async function toggleWatch() {
   <div v-else-if="r">
     <header class="rise flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex min-w-0 items-start gap-4">
-        <VesperGhost :size="56" :mood="store.running ? 'searching' : terminalNoResult ? 'error' : 'idle'" class="mt-1 hidden shrink-0 sm:block" />
+        <div class="mt-1 hidden shrink-0 sm:block"><SiteIcon :domain="r.target.domain" :src="targetIcon" :size="56" /></div>
         <div class="min-w-0">
           <nav aria-label="Breadcrumb" class="eyebrow">
             <RouterLink to="/research" class="transition-colors duration-150 hover:text-ink">Research</RouterLink>

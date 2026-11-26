@@ -82,6 +82,8 @@ export interface CompanyProgress {
   prefix: string;
   status: AreaStatus;
   logoUrl?: string | null;
+  /** The site's own icon (apple-touch-icon or link rel=icon), once the website area has run. */
+  faviconUrl?: string | null;
   areas: AreaProgress[];
 }
 
