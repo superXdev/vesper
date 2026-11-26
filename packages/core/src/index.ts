@@ -13,3 +13,5 @@ export * from "./analyze/index.js";
 export { detectProviders, providerFromEnv, PROVIDERS } from "./ai/providers.js";
 export type { Provider, ProviderId } from "./ai/providers.js";
 export { renderMarkdown } from "./report/markdown.js";
+export { discoverCompetitors } from "./discover/competitors.js";
+export type { DiscoverOptions } from "./discover/competitors.js";

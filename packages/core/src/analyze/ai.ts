@@ -96,7 +96,7 @@ export function buildPrompt(inputs: CompanyInput[], profiles: CompanyProfile[], 
   ].join("\n");
 }
 
-function parseJson(text: string): unknown {
+export function parseJson(text: string): unknown {
   const t = text.trim();
   try {
     return JSON.parse(t);

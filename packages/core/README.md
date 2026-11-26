@@ -26,6 +26,8 @@ pnpm --filter @vesper/core test
 
 ## Pipeline
 
+Before research starts, `discoverCompetitors()` (`src/discover/competitors.ts`) suggests the closest competitors so the user can pick who to compare. It reads the target's homepage, runs two Google searches through Scrape Creators when a key is set, and asks the chosen AI provider for a ranked list. It drops the target, duplicates and domains that don't resolve. Without an AI provider it returns no suggestions.
+
 1. **Collect** (`src/collect`). `collectCompany()` runs eight areas per company in parallel and reports each area as it finishes, so the worker can save it. Each evidence item gets a ref (`A1` for the target, `B1`, `C1` for competitors), a method and a reliability level.
 2. **Profile** (`src/analyze/profile.ts`). Turns evidence into channel signals, pricing, SEO structure, strategy pillars and rule-based insights.
 3. **Compare** (`src/analyze/compare.ts`). Builds the competitor matrix, finds shared strategies, differentiators and gaps, proposes opportunities with experiment plans, and detects changes against the previous snapshot.

@@ -1,6 +1,6 @@
 // HTTP routes. Every input is validated with zod at this trust boundary.
 import { zValidator as zv } from "@hono/zod-validator";
-import { detectProviders, PROVIDERS, renderMarkdown, TERMINAL, type RunEvent } from "@vesper/core";
+import { detectProviders, discoverCompetitors, providerFromEnv, PROVIDERS, renderMarkdown, TERMINAL, type CompetitorSuggestions, type ProviderId, type RunEvent } from "@vesper/core";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
@@ -35,6 +35,7 @@ const createResearch = z.object({
   aiModel: model.optional(),
 });
 const refresh = z.object({ aiProvider: provider.optional(), aiModel: model.optional() }).optional();
+const suggestCompetitors = z.object({ target: z.string().min(3).max(253), aiProvider: provider.optional(), aiModel: model.optional() });
 const evidenceQuery = z.object({ refs: z.string().max(2000).optional(), area: z.string().max(40).optional(), domain: z.string().max(253).optional() });
 const exportQuery = z.object({ format: z.enum(["md", "json"]).default("md"), detail: z.enum(["brief", "detailed"]).default("brief"), run: z.uuid().optional() });
 const task = z.object({ text: z.string().min(1).max(500), done: z.boolean() });
@@ -72,6 +73,19 @@ export const app = new Hono()
   .get("/api/providers", async c => c.json({ default: process.env.AI_PROVIDER || "none", providers: await detectProviders(), scrapeCreators: Boolean(process.env.SCRAPECREATORS_API_KEY) }))
 
   // ---- Research ----
+  /** Ranked competitor suggestions for a company, shown before research starts so the user picks who to compare. */
+  .post("/api/competitors/suggest", zValidator("json", suggestCompetitors), async c => {
+    const body = c.req.valid("json");
+    const { domain } = repo.normalizeDomain(body.target);
+    let engine;
+    try {
+      engine = providerFromEnv(body.aiProvider as ProviderId | undefined, body.aiModel);
+    } catch (err) {
+      return c.json<CompetitorSuggestions>({ target: { domain, name: domain }, suggestions: [], note: `Could not suggest competitors: ${(err as Error).message}` });
+    }
+    const signal = AbortSignal.any([c.req.raw.signal, AbortSignal.timeout(180_000)]);
+    return c.json<CompetitorSuggestions>(await discoverCompetitors(domain, { provider: engine, signal }));
+  })
   .get("/api/research", async c => c.json(await repo.listResearch()))
   .post("/api/research", zValidator("json", createResearch), async c => {
     const body = c.req.valid("json");

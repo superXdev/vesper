@@ -43,6 +43,7 @@ See the table in the [root README](../../README.md#environment-variables). The `
 | -------- | ------------------------------------- | -------------------------------------------------- |
 | `GET`    | `/api/health`                         | Health check                                       |
 | `GET`    | `/api/providers`                      | Analysis engines and whether each is set up        |
+| `POST`   | `/api/competitors/suggest`            | Ranked competitor suggestions for a company: `{ target, aiProvider?, aiModel? }`. Needs an AI engine; otherwise returns an empty list with a `note` |
 | `GET`    | `/api/research`                       | All research, newest first                         |
 | `POST`   | `/api/research`                       | Start research: `{ target, competitors?, scope?, aiProvider?, aiModel? }` |
 | `GET`    | `/api/research/:id`                   | One research with its runs                         |

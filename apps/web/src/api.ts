@@ -1,5 +1,6 @@
 // Typed API client. All shapes come from @vesper/core/types so web, CLI and MCP agree.
 import type {
+  CompetitorSuggestions,
   EvidenceItem,
   ExperimentDto,
   ExperimentStatus,
@@ -55,6 +56,8 @@ export const api = {
   getResearch: (id: string) => request<ResearchDetail>(`/research/${id}`),
   createResearch: (body: { target: string; competitors: string[]; scope: Scope; aiProvider?: string }) =>
     request<{ researchId: string; runId: string }>('/research', json('POST', body)),
+  suggestCompetitors: (body: { target: string; aiProvider?: string }, signal?: AbortSignal) =>
+    request<CompetitorSuggestions>('/competitors/suggest', { ...json('POST', body), signal }),
   refresh: (id: string, aiProvider?: string) => request<{ runId: string }>(`/research/${id}/refresh`, json('POST', aiProvider ? { aiProvider } : {})),
   deleteResearch: (id: string) => request<void>(`/research/${id}`, { method: 'DELETE' }),
   exportUrl: (id: string, format: 'md' | 'json', detail: 'brief' | 'detailed' = 'brief') => `/api/research/${id}/export?format=${format}&detail=${detail}`,

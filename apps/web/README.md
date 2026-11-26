@@ -38,7 +38,7 @@ Open http://localhost:5173.
 
 | Route                          | Page                                                        |
 | ------------------------------ | ----------------------------------------------------------- |
-| `/`                            | New research: company, competitors, advanced options        |
+| `/`                            | New research: company, suggested competitors to pick from, advanced options |
 | `/research`                    | Research history                                            |
 | `/research/:id`                | Overview, with live progress while a run is going           |
 | `/research/:id/competitors`    | Comparison matrix, pricing, shared strategies and gaps      |

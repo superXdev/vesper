@@ -15,6 +15,24 @@ export interface ProviderInfo {
   detail: string;
 }
 
+/** A suggested competitor, offered before research starts so the user can pick who to compare. */
+export interface CompetitorSuggestion {
+  domain: string;
+  name: string;
+  /** One sentence on why they compete. */
+  reason: string;
+}
+
+export interface CompetitorSuggestions {
+  target: { domain: string; name: string; description?: string };
+  /** Ranked, most direct competitor first. Empty when no suggestion source is available. */
+  suggestions: CompetitorSuggestion[];
+  /** "provider:model" that produced the list, if any. */
+  generatedBy?: string;
+  /** Why the list is empty or shorter than expected. */
+  note?: string;
+}
+
 export interface CompanyRef {
   id: string;
   domain: string;
