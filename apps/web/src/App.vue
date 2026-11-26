@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import EvidenceDrawer from '@/components/EvidenceDrawer.vue'
+import logoUrl from '@/assets/vesper-logo.svg'
 
 const route = useRoute()
 const menuOpen = ref(false)
@@ -22,8 +23,9 @@ const active = (item: (typeof nav)[number]) => (item.exact ? route.path === item
   <a href="#main" class="sr-only z-50 rounded-control bg-violet px-3 py-2 text-night focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
   <header class="border-b border-line">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-      <!-- Logo placeholder until the owner supplies one (DESIGN.md). -->
-      <RouterLink to="/" class="flex min-h-11 items-center font-display text-2xl text-ink">Vesper</RouterLink>
+      <RouterLink to="/" class="flex min-h-11 items-center">
+        <img :src="logoUrl" alt="Vesper" width="100" height="32" class="h-8 w-auto">
+      </RouterLink>
       <nav aria-label="Main" class="hidden md:block">
         <ul class="flex gap-1">
           <li v-for="item in nav" :key="item.to">

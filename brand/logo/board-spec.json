@@ -1,0 +1,31 @@
+{
+  "brand": "Vesper",
+  "tagline": "Competitor research with the evidence attached",
+  "brief": "Vesper researches a company and its competitors from public information and shows where the market is underserved. The identity is dark only, with a Halloween character carried by colour: a deep purple night and a pumpkin-orange accent.",
+  "adjectives": ["seamless", "professional", "nocturnal", "friendly"],
+  "criteria": "Recognisable at 16 px, works in one colour, sits on the night background without decoration.",
+  "industry": "saas",
+  "nav": ["How it works", "Evidence", "Sign in"],
+  "brand_color": "#F28C28",
+  "tile_color": "#120E1F",
+  "greyscale": false,
+  "designer": "Vesper",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Night Visitor",
+      "symbol": "masters/vesper-symbol.svg",
+      "lockup": "masters/vesper-horizontal-light.svg",
+      "symbol_on_tile": "masters/vesper-symbol.svg",
+      "lockup_on_dark": "masters/vesper-horizontal-dark.svg",
+      "idea": "A friendly ghost reduced to one dome, a scalloped hem and two bright eyes.",
+      "rationale": [
+        "One solid shape with real holes, so it works in any single colour",
+        "A dedicated small cut keeps the eyes open at 16 px",
+        "Wordmark in Fraunces, the app's display face"
+      ]
+    }
+  ],
+  "recommendation": "Night Visitor, refined: pumpkin ghost on night, Fraunces wordmark in ink.",
+  "next_steps": ["Wire the favicon set into apps/web", "Replace the text placeholder with the lockup", "Run a trademark search"]
+}

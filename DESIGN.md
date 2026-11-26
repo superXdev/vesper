@@ -7,7 +7,7 @@ This file records the visual direction for the Vesper web app. Answers marked "O
 - **Personality (Owner):** seamless and professional.
 - **Theme (Owner):** dark only, with a Halloween character.
 - **Interpretation (Agent pick):** the Halloween character is carried by color alone: a deep purple night with a pumpkin-orange accent. No bats, pumpkins, cobwebs or other decorations, so the app stays professional.
-- **Logo (Owner):** to come later. Until then, the word "Vesper" set in the display face is the placeholder.
+- **Logo (Owner):** the "Night Visitor" ghost (concept A). Pumpkin symbol with an ink Fraunces wordmark. Files and usage rules are in `brand/logo/GUIDELINES.md`.
 - **References (Owner):** none, in either direction.
 
 ## Dials
