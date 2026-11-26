@@ -1,85 +1,59 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+import { ref, watch } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+import EvidenceDrawer from '@/components/EvidenceDrawer.vue'
+
+const route = useRoute()
+const menuOpen = ref(false)
+watch(() => route.fullPath, () => (menuOpen.value = false))
+
+const nav = [
+  { to: '/', label: 'New research', exact: true },
+  { to: '/research', label: 'Research' },
+  { to: '/experiments', label: 'Experiments' },
+  { to: '/monitor', label: 'Monitor' },
+  { to: '/reports', label: 'Reports' },
+  { to: '/settings', label: 'Settings' },
+]
+const active = (item: (typeof nav)[number]) => (item.exact ? route.path === item.to : route.path.startsWith(item.to))
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
-
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
-
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
+  <a href="#main" class="sr-only z-50 rounded-control bg-violet px-3 py-2 text-night focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+  <header class="border-b border-line">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <!-- Logo placeholder until the owner supplies one (DESIGN.md). -->
+      <RouterLink to="/" class="flex min-h-11 items-center font-display text-2xl text-ink">Vesper</RouterLink>
+      <nav aria-label="Main" class="hidden md:block">
+        <ul class="flex gap-1">
+          <li v-for="item in nav" :key="item.to">
+            <RouterLink
+              :to="item.to"
+              class="flex min-h-11 items-center rounded-control px-3 text-sm transition-colors duration-150"
+              :class="active(item) ? 'text-violet' : 'text-mist hover:bg-twilight hover:text-ink'"
+              :aria-current="active(item) ? 'page' : undefined"
+            >
+              {{ item.label }}
+            </RouterLink>
+          </li>
+        </ul>
       </nav>
+      <button type="button" class="btn-quiet md:hidden" :aria-expanded="menuOpen" aria-controls="mobile-nav" @click="menuOpen = !menuOpen">Menu</button>
     </div>
+    <nav v-if="menuOpen" id="mobile-nav" aria-label="Main" class="border-t border-line md:hidden">
+      <ul class="mx-auto max-w-6xl px-4 py-2">
+        <li v-for="item in nav" :key="item.to">
+          <RouterLink :to="item.to" class="flex min-h-11 items-center rounded-control px-3" :class="active(item) ? 'text-violet' : 'text-mist'" :aria-current="active(item) ? 'page' : undefined">
+            {{ item.label }}
+          </RouterLink>
+        </li>
+      </ul>
+    </nav>
   </header>
 
-  <RouterView />
+  <main id="main" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <RouterView />
+  </main>
+
+  <EvidenceDrawer />
 </template>
-
-<style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
-}
-
-nav a.router-link-exact-active {
-  color: var(--color-text);
-}
-
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
-}
-
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
-}
-
-nav a:first-of-type {
-  border: 0;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
-}
-</style>

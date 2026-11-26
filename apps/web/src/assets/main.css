@@ -1,35 +1,87 @@
-@import './base.css';
+/* Tokens come from DESIGN.md. Change them there first. */
+@import "tailwindcss";
 
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
+@theme {
+  --color-night: #120e1f;
+  --color-dusk: #1b1530;
+  --color-twilight: #241c3d;
+  --color-line: #3a2f5c;
+  --color-edge: #6b5e99;
+  --color-ink: #eee8fa;
+  --color-mist: #b8aed6;
+  --color-fog: #9a8fbf;
+  --color-violet: #a78bfa;
+  --color-pumpkin: #f28c28;
+  --color-ember: #1a1008;
+  --color-moss: #6ee7b7;
+  --color-wax: #fcd34d;
+  --color-blood: #fca5a5;
+
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
 }
 
-a,
-.green {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
-}
-
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-night);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
-}
-
-@media (min-width: 1024px) {
   body {
-    display: flex;
-    place-items: center;
+    min-height: 100vh;
   }
+  :focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-violet);
+    color: var(--color-night);
+  }
+}
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
+/* Component classes. @utility (not @layer) so they can be composed with @apply in Tailwind v4. */
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-pumpkin text-ember hover:brightness-110;
+}
+@utility btn-secondary {
+  @apply btn border border-edge text-ink hover:bg-twilight;
+}
+@utility btn-quiet {
+  @apply btn px-3 text-mist hover:bg-twilight hover:text-ink;
+}
+@utility link {
+  @apply text-violet underline decoration-violet/40 underline-offset-4 hover:decoration-violet;
+}
+@utility card {
+  @apply rounded-card border border-line bg-dusk;
+}
+@utility input {
+  @apply min-h-11 w-full rounded-control border border-edge bg-twilight px-3 text-ink placeholder:text-fog transition-colors duration-150 focus:border-violet focus:outline-none focus-visible:outline-2 focus-visible:outline-violet;
+}
+@utility field-label {
+  @apply mb-1.5 block text-sm font-medium text-mist;
+}
+@utility section-title {
+  @apply text-sm font-semibold text-mist;
+}
+
+/* .btn-primary is the accent: one primary action per screen (DESIGN.md). */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }
