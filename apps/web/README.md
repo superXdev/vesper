@@ -1,48 +1,71 @@
 # web
 
-This template should help get you started developing with Vue 3 in Vite.
+The `web` workspace is the Vue app founders and marketers use to start research, read the results and track experiments. Visual direction lives in [DESIGN.md](../../DESIGN.md).
 
-## Recommended IDE Setup
+## Tech stack
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- Vue 3 with Vue Router and Pinia
+- Vite, with `/api` proxied to the API in development
+- Tailwind CSS v4, with tokens from DESIGN.md in `src/assets/main.css`
+- Fraunces, IBM Plex Sans and IBM Plex Mono through Fontsource
 
-## Recommended Browser Setup
+## Prerequisites
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- The API and worker running (`pnpm dev` from the repo root starts everything)
 
-## Type Support for `.vue` Imports in TS
+## Getting started
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+From the repo root:
 
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-pnpm install
+```bash
+pnpm --filter @vesper/web dev
 ```
 
-### Compile and Hot-Reload for Development
+Open http://localhost:5173.
 
-```sh
-pnpm dev
+## Scripts
+
+| Script       | Description                                 |
+| ------------ | ------------------------------------------- |
+| `dev`        | Vite dev server                             |
+| `build`      | Type-check, then build to `dist/`           |
+| `build-only` | Build without type-checking                 |
+| `preview`    | Serve the production build                  |
+| `type-check` | `vue-tsc --build`                           |
+| `lint`       | oxlint, then ESLint                         |
+
+## Pages
+
+| Route                          | Page                                                        |
+| ------------------------------ | ----------------------------------------------------------- |
+| `/`                            | New research: company, competitors, advanced options        |
+| `/research`                    | Research history                                            |
+| `/research/:id`                | Overview, with live progress while a run is going           |
+| `/research/:id/competitors`    | Comparison matrix, pricing, shared strategies and gaps      |
+| `/research/:id/strategy`       | Strategy pillars, insights and positioning timeline         |
+| `/research/:id/channels`       | Channel signals, observed SEO structure and pricing         |
+| `/research/:id/opportunities`  | All opportunities, each with a Create experiment action     |
+| `/research/:id/changes`        | Changes since the previous run, and run history             |
+| `/experiments`                 | Experiment workspace with status and task checklists        |
+| `/monitor`                     | Watched companies and their material changes                |
+| `/reports`                     | Markdown and JSON downloads                                 |
+| `/settings`                    | Usage, analysis engines and data sources (read-only)        |
+
+Evidence chips like `A3` open a drawer with the source, capture date, reliability and raw data for each claim.
+
+## Project structure
+
+```text
+src/
+├── api.ts          Typed API client and SSE progress
+├── format.ts       Labels and date formatting
+├── stores/         Research and evidence drawer state
+├── components/     Cards, chips, drawer, progress, states
+└── views/          Pages; research/ holds the six research tabs
 ```
 
-### Type-Check, Compile and Minify for Production
+## Related docs
 
-```sh
-pnpm build
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-pnpm lint
-```
+- [Root README](../../README.md)
+- [DESIGN.md](../../DESIGN.md)
+- [api README](../api/README.md)
