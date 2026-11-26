@@ -4,6 +4,7 @@
 // Focal point: the URL field under the ghost's moonrise. Recent research sits below as a way back in.
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import { useLocalStorage } from '@vueuse/core'
 import { AnimatePresence, motion } from 'motion-v'
 import type { ResearchSummary, Scope } from '@vesper/core/types'
 import { api, type ProvidersResponse } from '@/api'
@@ -13,10 +14,13 @@ import { relativeTime, runStatusLabel, scopeLabel } from '@/format'
 const MAX = 4
 /** Suggestions checked by default: enough for a useful comparison, leaving room for one of the user's own. */
 const PRESELECT = 3
+const scopes: Scope[] = ['full', 'strategy', 'channels', 'seo_content', 'ads_creative', 'pricing_positioning']
 const router = useRouter()
 const target = ref('')
-const scope = ref<Scope>('full')
-const aiProvider = ref<string>('')
+// Advanced options are remembered in this browser once the user changes them ('' engine = server default).
+const scope = useLocalStorage<Scope>('vesper:scope', 'full', { writeDefaults: false })
+const aiProvider = useLocalStorage<string>('vesper:engine', '', { writeDefaults: false })
+if (!scopes.includes(scope.value)) scope.value = 'full'
 const showAdvanced = ref(false)
 const submitting = ref(false)
 const error = ref<string | null>(null)
@@ -38,9 +42,22 @@ onMounted(async () => {
   const [p, r] = await Promise.all([api.providers().catch(() => null), api.listResearch().catch(() => [])])
   providers.value = p
   recent.value = r.slice(0, 4)
+  // A remembered engine that is no longer set up on this server falls back to the default.
+  if (p && aiProvider.value && !p.providers.some(x => x.id === aiProvider.value && x.available)) aiProvider.value = ''
 })
 
-const scopes: Scope[] = ['full', 'strategy', 'channels', 'seo_content', 'ads_creative', 'pricing_positioning']
+/** Remembered choices differ from the defaults: say so, since the panel starts closed. */
+const customized = computed(() => scope.value !== 'full' || aiProvider.value !== '')
+const advancedSummary = computed(() =>
+  [scope.value !== 'full' ? scopeLabel[scope.value] : null, aiProvider.value ? (providers.value?.providers.find(p => p.id === aiProvider.value)?.label ?? aiProvider.value) : null]
+    .filter(Boolean)
+    .join(' · '),
+)
+function resetAdvanced() {
+  scope.value = 'full'
+  aiProvider.value = ''
+}
+
 /** Suggestions are shown for the current target (editing the target starts over). */
 const discovered = computed(() => !discovering.value && discoveredFor.value !== '' && discoveredFor.value === target.value.trim())
 const full = computed(() => selected.value.length >= MAX)
@@ -254,9 +271,15 @@ const statusClass = (s?: string) => (s === 'completed' ? 'text-moss' : s === 'pa
       </section>
 
       <div class="border-t border-line pt-4">
-        <button type="button" class="btn-quiet -ml-3" :aria-expanded="showAdvanced" aria-controls="advanced" @click="showAdvanced = !showAdvanced">
-          {{ showAdvanced ? 'Hide advanced options' : 'Advanced options' }}
-        </button>
+        <div class="flex flex-wrap items-center gap-x-2">
+          <button type="button" class="btn-quiet -ml-3" :aria-expanded="showAdvanced" aria-controls="advanced" @click="showAdvanced = !showAdvanced">
+            {{ showAdvanced ? 'Hide advanced options' : 'Advanced options' }}
+          </button>
+          <template v-if="customized">
+            <span v-if="!showAdvanced" class="text-sm text-fog">{{ advancedSummary }}</span>
+            <button type="button" class="btn-quiet min-h-9" @click="resetAdvanced">Reset to defaults</button>
+          </template>
+        </div>
         <AnimatePresence :initial="false">
           <motion.div
             v-if="showAdvanced"
@@ -289,7 +312,7 @@ const statusClass = (s?: string) => (s === 'completed' ? 'text-moss' : s === 'pa
                   <option value="">Default ({{ providers?.providers.find(p => p.id === providers?.default)?.label ?? 'from server settings' }})</option>
                   <option v-for="p in providers?.providers ?? []" :key="p.id" :value="p.id" :disabled="!p.available">{{ p.label }}{{ p.available ? '' : ' (not set up)' }}</option>
                 </select>
-                <p class="mt-2 text-sm text-fog">AI adds deeper positioning analysis. Every AI claim must cite collected evidence or it is discarded.</p>
+                <p class="mt-2 text-sm text-fog">AI adds deeper positioning analysis. Every AI claim must cite collected evidence or it is discarded. Your choices here are remembered in this browser.</p>
               </div>
             </div>
           </motion.div>
