@@ -11,7 +11,8 @@ import LevelTag from './LevelTag.vue'
 
 const props = defineProps<{ opportunity: Opportunity; runId: string; rank: number; featured?: boolean }>()
 const router = useRouter()
-const expanded = ref(props.featured ?? false)
+// Every card, the top one included, opens collapsed. "See the plan" shows the details.
+const expanded = ref(false)
 const creating = ref(false)
 const error = ref<string | null>(null)
 
