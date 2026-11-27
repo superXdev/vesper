@@ -245,3 +245,7 @@ For `claude-code` and `codex`, Vesper removes `ANTHROPIC_API_KEY` and `OPENAI_AP
 - [core README](packages/core/README.md): research pipeline and evidence model
 - [db README](packages/db/README.md): data model and migrations
 - [DESIGN.md](DESIGN.md): palette, typography and motion
+
+## License
+
+MIT, see [LICENSE](LICENSE). The collectors in `packages/core/src/collect` include code adapted from a third-party MIT project; its license is in `packages/core/LICENSE.reverse-engineer-marketing`.
