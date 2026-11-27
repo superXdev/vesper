@@ -9,6 +9,44 @@ Vesper researches a company and up to 4 competitors from public information, the
 
 Every insight cites the evidence it came from (refs like `A3`), and anything Vesper couldn't check is shown as "Not checked", never as a negative result.
 
+## Screenshots
+
+These screenshots come from a research on vercel.com against Netlify, Cloudflare and AWS. All of them are in [`brand/gallery`](brand/gallery).
+
+<p align="center">
+  <img src="brand/gallery/03-overview.png" alt="Research overview for Vercel: positioning, a summary and signal strength per growth channel" width="100%">
+  <br><sub><b>Overview:</b> positioning, a summary of the market and how strongly each channel shows up</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="brand/gallery/02-competitor-suggestions.png" alt="New research form with suggested competitors for vercel.com">
+      <br><sub><b>Pick competitors:</b> Vesper suggests the closest ones before research starts</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="brand/gallery/04-competitors.png" alt="Market overview table comparing channel strength for Vercel, Netlify, Cloudflare and AWS">
+      <br><sub><b>Competitors:</b> signal strength per channel, side by side</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="brand/gallery/07-content.png" alt="Vercel's most viewed YouTube videos, ranked by views">
+      <br><sub><b>Content:</b> each company's posts and videos, most viewed first</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="brand/gallery/08-opportunities.png" alt="Top opportunity card with potential, confidence and effort">
+      <br><sub><b>Opportunities:</b> gaps in the market, each with an experiment to run</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="brand/gallery/10-evidence.png" alt="Evidence drawer showing the source behind a claim" width="50%">
+      <br><sub><b>Evidence:</b> every ref opens the source it came from, with how it was observed and when</sub>
+    </td>
+  </tr>
+</table>
+
 ## Tech stack
 
 - [Turborepo](https://turborepo.com) and pnpm workspaces for the monorepo
