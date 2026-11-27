@@ -34,37 +34,79 @@ export async function enqueueRun(runId: string): Promise<void> {
   await researchQueue().add("run", { runId }, { jobId: runId });
 }
 
+const eventChannel = (runId: string) => `vesper:run:${runId}`;
+const cancelChannel = (runId: string) => `vesper:cancel:${runId}`;
+
 let pub: Redis | undefined;
-const channel = (runId: string) => `vesper:run:${runId}`;
-export const cancelChannel = (runId: string) => `vesper:cancel:${runId}`;
+const publisher = () => (pub ??= new Redis(url!));
 
 export async function publish(runId: string, event: RunEvent): Promise<void> {
-  pub ??= new Redis(url!);
-  await pub.publish(channel(runId), JSON.stringify(event));
+  await publisher().publish(eventChannel(runId), JSON.stringify(event));
 }
 
 export async function publishCancel(runId: string): Promise<void> {
-  pub ??= new Redis(url!);
-  await pub.publish(cancelChannel(runId), "1");
+  await publisher().publish(cancelChannel(runId), "1");
+}
+
+// ---- Subscriptions ------------------------------------------------------------------------
+// One Redis subscriber connection per process, shared by every listener. Redis is only told to
+// (un)subscribe when the first listener of a channel arrives or the last one leaves.
+
+let sub: Redis | undefined;
+const listeners = new Map<string, Set<(message: string) => void>>();
+
+function subscriber(): Redis {
+  if (!sub) {
+    sub = new Redis(url!);
+    sub.on("message", (channel: string, message: string) => {
+      for (const fn of listeners.get(channel) ?? []) fn(message);
+    });
+  }
+  return sub;
+}
+
+async function listen(channel: string, fn: (message: string) => void): Promise<() => Promise<void>> {
+  let set = listeners.get(channel);
+  if (!set) {
+    set = new Set();
+    listeners.set(channel, set);
+    set.add(fn);
+    await subscriber().subscribe(channel);
+  } else set.add(fn);
+  let done = false;
+  return async () => {
+    if (done) return;
+    done = true;
+    set.delete(fn);
+    if (!set.size && listeners.get(channel) === set) {
+      listeners.delete(channel);
+      await sub?.unsubscribe(channel).catch(() => {});
+    }
+  };
 }
 
 /** Subscribe to one run's events. Returns an unsubscribe function. */
-export async function subscribe(runId: string, onEvent: (e: RunEvent) => void): Promise<() => Promise<void>> {
-  const sub = new Redis(url!);
-  await sub.subscribe(channel(runId));
-  sub.on("message", (_c, msg) => {
+export function subscribe(runId: string, onEvent: (e: RunEvent) => void): Promise<() => Promise<void>> {
+  return listen(eventChannel(runId), msg => {
     try {
       onEvent(JSON.parse(msg) as RunEvent);
     } catch {
       // ignore malformed messages
     }
   });
-  return async () => {
-    await sub.quit().catch(() => sub.disconnect());
-  };
+}
+
+/** Call onCancel when the API publishes a cancel for this run. Returns an unsubscribe function. */
+export function onCancel(runId: string, onCancel: () => void): Promise<() => Promise<void>> {
+  return listen(cancelChannel(runId), () => onCancel());
 }
 
 export async function closeQueue(): Promise<void> {
   await queue?.close();
+  queue = undefined;
   await pub?.quit().catch(() => {});
+  pub = undefined;
+  await sub?.quit().catch(() => {});
+  sub = undefined;
+  listeners.clear();
 }

@@ -3,7 +3,7 @@
 import "./env.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import type { RunDetail } from "@vesper/core/types";
+import { REF_PATTERN, type RunDetail } from "@vesper/core/types";
 import { z } from "zod";
 import { client, findResearch, latestFinishedRun, normalizeDomain, waitForRun } from "./client.js";
 
@@ -140,7 +140,7 @@ export function buildServer(): McpServer {
 
   server.registerTool(
     "get_evidence",
-    { title: "Evidence", description: "The evidence behind refs (A3, B7…): source, URL, capture date, reliability and extracted data.", inputSchema: { company, refs: z.array(z.string().regex(/^[A-Ea-e]\d{1,5}$/)).min(1).max(30) }, annotations: readOnly },
+    { title: "Evidence", description: "The evidence behind refs (A3, B7…): source, URL, capture date, reliability and extracted data.", inputSchema: { company, refs: z.array(z.string().regex(REF_PATTERN)).min(1).max(30) }, annotations: readOnly },
     handle(async ({ company: c, refs }: { company: string; refs: string[] }) => {
       const run = await runFor(c);
       return { note: NOTE, evidence: await client.evidence(run.id, refs) };

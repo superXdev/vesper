@@ -74,16 +74,38 @@ Errors return `{ "error": "<message>" }` with status 400, 404, 409 or 500.
 
 If the worker crashes, BullMQ retries the job up to 3 times. A retry skips areas already saved, so finished work isn't repeated. A database index allows only one active run per research.
 
+## Tests
+
+The tests use a separate database (`vesper_test`) and Redis database 15, so they don't touch dev data. Create the database once:
+
+```bash
+docker compose exec postgres psql -U vesper -d postgres -c 'CREATE DATABASE vesper_test'
+pnpm --filter @vesper/api test
+```
+
+`TEST_DATABASE_URL` and `TEST_REDIS_URL` override the defaults.
+
+`GET /api/runs/:id/evidence` returns at most 500 items and sets `X-Truncated: true` when more matched.
+
 ## Project structure
 
 ```text
 src/
-├── index.ts       HTTP server entry
-├── worker.ts      BullMQ worker entry
-├── app.ts         Routes and input validation
-├── repo.ts        Research, runs, snapshots and evidence queries
-├── workspace.ts   Experiments, monitoring and usage
-└── queue.ts       Queue, cancel signal and progress pub/sub
+├── index.ts          HTTP server entry
+├── worker.ts         BullMQ worker entry
+├── app.ts            Routes
+├── schemas.ts        Request validation (zod)
+├── errors.ts         HttpError and database error helpers
+├── mappers.ts        Row to DTO conversions
+├── research.ts       Research and run creation, listing, deletion
+├── runs.ts           Run reads, status and cancellation
+├── evidence.ts       Evidence and content reads
+├── workspace.ts      Experiments, monitoring and usage
+├── run-events.ts     Server-sent run progress
+├── run-processor.ts  Collects and analyzes one run (used by the worker)
+├── worker-store.ts   Database writes made while a run is processed
+└── queue.ts          Queue, cancel signal and progress pub/sub (one shared subscriber per process)
+tests/                Integration tests against Postgres and Redis (pnpm --filter @vesper/api test)
 ```
 
 ## Related docs
