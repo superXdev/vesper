@@ -1,20 +1,21 @@
 // Snapshot-oriented data model (spec §34):
 // Workspace → Project → Research → Run → Snapshot (one per company) → SourceRun / Evidence / Unknown.
 // Analysis output (insights, opportunities) belongs to a Run; experiments outlive runs.
+import { AREA_STATUSES, EXPERIMENT_STATUSES, RUN_STATUSES, SCOPES, type Analysis, type ChannelScore, type CompanyIdentity, type ContentItem, type Discovered, type ExperimentPlan, type ExperimentTask } from "@vesper/core/types";
 import { relations, sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 const id = () => uuid("id").primaryKey().default(sql`gen_random_uuid()`);
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
-export const researchScope = pgEnum("research_scope", ["full", "strategy", "channels", "seo_content", "ads_creative", "pricing_positioning"]);
-export const runStatus = pgEnum("run_status", ["queued", "running", "analyzing", "completed", "partial", "failed", "cancelled"]);
+export const researchScope = pgEnum("research_scope", SCOPES);
+export const runStatus = pgEnum("run_status", RUN_STATUSES);
 export const companyRole = pgEnum("company_role", ["target", "competitor"]);
-export const sourceStatus = pgEnum("source_status", ["pending", "running", "ok", "skipped", "error"]);
+export const sourceStatus = pgEnum("source_status", AREA_STATUSES);
 export const evidenceKind = pgEnum("evidence_kind", ["observation", "derivation"]);
 export const statementKind = pgEnum("statement_kind", ["observed", "inferred", "hypothesis", "recommendation"]);
 export const level = pgEnum("level", ["high", "medium", "low"]);
-export const experimentStatus = pgEnum("experiment_status", ["planned", "running", "done", "dropped"]);
+export const experimentStatus = pgEnum("experiment_status", EXPERIMENT_STATUSES);
 
 export const workspaces = pgTable("workspaces", {
   id: id(),
@@ -79,7 +80,7 @@ export const runs = pgTable(
     aiProvider: text("ai_provider").notNull().default("none"),
     aiModel: text("ai_model"),
     /** Deterministic + AI analysis: overview, strategy, comparison, limitations. */
-    analysis: jsonb("analysis"),
+    analysis: jsonb("analysis").$type<Analysis>(),
     error: text("error"),
     createdAt: createdAt(),
     startedAt: timestamp("started_at", { withTimezone: true }),
@@ -104,10 +105,10 @@ export const snapshots = pgTable(
     prefix: text("prefix").notNull(),
     status: sourceStatus("status").notNull().default("pending"),
     brand: text("brand"),
-    discovered: jsonb("discovered"),
-    identity: jsonb("identity"),
-    scorecard: jsonb("scorecard"),
-    content: jsonb("content"),
+    discovered: jsonb("discovered").$type<Discovered>(),
+    identity: jsonb("identity").$type<CompanyIdentity>(),
+    scorecard: jsonb("scorecard").$type<ChannelScore[]>(),
+    content: jsonb("content").$type<ContentItem[]>(),
     credits: integer("credits"),
     createdAt: createdAt(),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
@@ -191,8 +192,8 @@ export const opportunities = pgTable(
     potential: level("potential").notNull(),
     confidence: level("confidence").notNull(),
     effort: level("effort").notNull(),
-    suggestedExperiment: jsonb("suggested_experiment").notNull(),
-    assumptions: jsonb("assumptions").notNull().default(sql`'[]'::jsonb`),
+    suggestedExperiment: jsonb("suggested_experiment").$type<ExperimentPlan>().notNull(),
+    assumptions: jsonb("assumptions").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     evidenceRefs: text("evidence_refs").array().notNull().default(sql`'{}'::text[]`),
     rank: integer("rank").notNull().default(0),
     generatedBy: text("generated_by").notNull(),
@@ -210,8 +211,8 @@ export const experiments = pgTable(
     title: text("title").notNull(),
     goal: text("goal").notNull(),
     hypothesis: text("hypothesis").notNull(),
-    tasks: jsonb("tasks").notNull().default(sql`'[]'::jsonb`),
-    metrics: jsonb("metrics").notNull().default(sql`'[]'::jsonb`),
+    tasks: jsonb("tasks").$type<ExperimentTask[]>().notNull().default(sql`'[]'::jsonb`),
+    metrics: jsonb("metrics").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     durationDays: integer("duration_days"),
     evidenceRefs: text("evidence_refs").array().notNull().default(sql`'{}'::text[]`),
     status: experimentStatus("status").notNull().default("planned"),
@@ -248,3 +249,7 @@ export const evidenceRelations = relations(evidence, ({ one }) => ({ snapshot: o
 export const unknownsRelations = relations(unknowns, ({ one }) => ({ snapshot: one(snapshots, { fields: [unknowns.snapshotId], references: [snapshots.id] }) }));
 export const insightsRelations = relations(insights, ({ one }) => ({ run: one(runs, { fields: [insights.runId], references: [runs.id] }) }));
 export const opportunitiesRelations = relations(opportunities, ({ one }) => ({ run: one(runs, { fields: [opportunities.runId], references: [runs.id] }) }));
+export const experimentsRelations = relations(experiments, ({ one }) => ({
+  research: one(research, { fields: [experiments.researchId], references: [research.id] }),
+  opportunity: one(opportunities, { fields: [experiments.opportunityId], references: [opportunities.id] }),
+}));
