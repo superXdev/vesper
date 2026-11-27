@@ -5,11 +5,21 @@ import type { ContentItem } from "./collect/evidence.js";
 
 export type { ContentItem };
 
-export type RunStatus = "queued" | "running" | "analyzing" | "completed" | "partial" | "failed" | "cancelled";
-export type Scope = "full" | "strategy" | "channels" | "seo_content" | "ads_creative" | "pricing_positioning";
-export type AreaStatus = "pending" | "running" | "ok" | "skipped" | "error";
+// The value lists below are the single source for these unions: the database enums and API validation use them too.
+export const RUN_STATUSES = ["queued", "running", "analyzing", "completed", "partial", "failed", "cancelled"] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
+export const SCOPES = ["full", "strategy", "channels", "seo_content", "ads_creative", "pricing_positioning"] as const;
+export type Scope = (typeof SCOPES)[number];
+export const AREA_STATUSES = ["pending", "running", "ok", "skipped", "error"] as const;
+export type AreaStatus = (typeof AREA_STATUSES)[number];
+export const EXPERIMENT_STATUSES = ["planned", "running", "done", "dropped"] as const;
 
+/** A run in one of these states will not change again. */
 export const TERMINAL: RunStatus[] = ["completed", "partial", "failed", "cancelled"];
+/** Still queued or in progress. */
+export const ACTIVE: RunStatus[] = ["queued", "running", "analyzing"];
+/** Finished with a usable analysis. */
+export const FINISHED_OK: RunStatus[] = ["completed", "partial"];
 
 export interface ProviderInfo {
   id: "none" | "anthropic" | "openai" | "openai-compatible" | "claude-code" | "codex";
@@ -131,7 +141,7 @@ export interface ExperimentTask {
   done: boolean;
 }
 
-export type ExperimentStatus = "planned" | "running" | "done" | "dropped";
+export type ExperimentStatus = (typeof EXPERIMENT_STATUSES)[number];
 
 export interface ExperimentDto {
   id: string;

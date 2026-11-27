@@ -13,6 +13,8 @@ export interface Discovered {
   playIds: string[];
   /** Brand name as the company writes it (og:site_name / JSON-LD / title). */
   brandName?: string;
+  /** The homepage meta description, trimmed to 300 characters. */
+  description?: string;
   logos: LogoCandidate[];
   founderHints: FounderHint[];
 }

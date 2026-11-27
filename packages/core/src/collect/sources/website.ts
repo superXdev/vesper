@@ -33,6 +33,7 @@ export async function collectWebsite(ctx: Ctx): Promise<void> {
 
   ctx.found.brandName = pickBrand({ title: facts.title, siteName: facts.siteName, description: facts.description, text: text.slice(0, 4000), domain: target.domain!, fallback: target.brand });
   target.brand = ctx.found.brandName;
+  if (facts.description) ctx.found.description = facts.description.slice(0, 300);
 
   ctx.found.logos.push(...facts.logos);
   for (const f of facts.jsonLdFounders) ctx.found.founderHints.push({ name: f.name, role: f.role, source: "jsonld", url: finalUrl, linkedin: f.url?.includes("linkedin.com/in/") ? f.url : undefined });

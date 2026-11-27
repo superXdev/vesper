@@ -4,6 +4,7 @@
 // observations). Interpretations ("they scale with UGC") belong to the report
 // and must cite evidence ids. Anything we could not check is an Unknown, never
 // silently treated as "not doing it".
+import { formatRef } from "../refs.js";
 
 export type SourceName =
   | "website"
@@ -116,7 +117,7 @@ export class EvidenceStore {
   ) {}
 
   add(e: Omit<Evidence, "id" | "observedAt">): Evidence {
-    const item: Evidence = { id: `${this.prefix}${++this.counter.n}`, observedAt: new Date().toISOString(), ...e };
+    const item: Evidence = { id: formatRef(this.prefix, ++this.counter.n), observedAt: new Date().toISOString(), ...e };
     this.items.push(item);
     return item;
   }

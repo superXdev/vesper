@@ -1,9 +1,12 @@
 export { collectCompany, describeEvidence, storeFrom, AREAS, AREA_LABELS } from "./collect/collect.js";
-export { TERMINAL } from "./dto.js";
+export { ACTIVE, AREA_STATUSES, EXPERIMENT_STATUSES, FINISHED_OK, RUN_STATUSES, SCOPES, TERMINAL } from "./dto.js";
+export * from "./refs.js";
 export type * from "./dto.js";
-export type { Area, AreaResult, AreaState, CollectedEvidence, CompanyCollection, CollectOptions, Reliability } from "./collect/collect.js";
+export type { Area, AreaResult, AreaState, CollectedEvidence, CompanyCollection, CompanyIdentity, CollectOptions, Reliability } from "./collect/collect.js";
 export type { Discovered } from "./collect/context.js";
 export type { ContentItem, Evidence, Unknown } from "./collect/evidence.js";
+export type { LogoCandidate } from "./collect/sources/html.js";
+export type { Founder } from "./collect/sources/people.js";
 export { assertPublicUrl } from "./collect/http.js";
 export { parseTarget, sameSite } from "./collect/target.js";
 export type { Target } from "./collect/target.js";

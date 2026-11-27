@@ -88,6 +88,10 @@ export interface AreaResult {
   ms: number;
   evidence: CollectedEvidence[];
   unknowns: (Unknown & { area: Area })[];
+  /** Posts, videos and ads this area found. */
+  content: ContentItem[];
+  /** Scrape Creators credits this collection has spent so far, across all areas (null without a key). */
+  creditsSpent: number | null;
 }
 
 export interface CollectOptions {
@@ -107,16 +111,24 @@ export interface CollectOptions {
   onArea?: (area: Area, state: AreaState, result: AreaResult | undefined, found: Discovered) => Promise<void> | void;
 }
 
+export interface CompanyIdentity {
+  logo?: string;
+  logos: LogoCandidate[];
+  founders: Founder[];
+}
+
 export interface CompanyCollection {
   target: Target;
   brand: string;
+  /** Homepage meta description, if the website area found one (this attempt or an earlier one). */
+  description?: string;
   discovered: Discovered;
   scorecard: ChannelScore[];
   evidence: CollectedEvidence[];
   unknowns: (Unknown & { area: Area })[];
   areas: AreaResult[];
   content: ContentItem[];
-  identity: { logo?: string; logos: LogoCandidate[]; founders: Founder[] };
+  identity: CompanyIdentity;
   credits: number | null;
 }
 
@@ -136,8 +148,10 @@ export async function collectCompany(input: string, opts: CollectOptions): Promi
   const sc = scrapeCreatorsFromEnv(opts.maxCredits ?? Number(process.env.SCRAPECREATORS_MAX_CREDITS ?? 50));
   const log = opts.log ?? (() => {});
   const found = opts.found ? structuredClone(opts.found) : emptyFound();
-  const content: ContentItem[] = [];
-  const ctxFor = (a: Area): Ctx => ({ target, store: storeFor(a), sc, log, content, found });
+  // One content list per area, so each area's items are saved (and replaced on retry) with that area.
+  const contents = new Map<Area, ContentItem[]>();
+  const contentFor = (a: Area) => contents.get(a) ?? contents.set(a, []).get(a)!;
+  const ctxFor = (a: Area): Ctx => ({ target, store: storeFor(a), sc, log, content: contentFor(a), found });
   const done = new Set(opts.done ?? []);
   const want = (a: Area) => (!opts.only?.length || opts.only.includes(a) || a === "website") && !done.has(a);
   const areas: AreaResult[] = [];
@@ -162,6 +176,8 @@ export async function collectCompany(input: string, opts: CollectOptions): Promi
       ms: Date.now() - t0,
       evidence: store.items.map(describeEvidence),
       unknowns: store.unknowns.map(u => ({ ...u, area })),
+      content: ctx.content,
+      creditsSpent: sc ? sc.spent : null,
     };
     areas.push(result);
     await opts.onArea?.(area, result.state, result, found);
@@ -197,12 +213,13 @@ export async function collectCompany(input: string, opts: CollectOptions): Promi
   return {
     target,
     brand: found.brandName ?? target.brand ?? target.domain ?? input,
+    description: found.description,
     discovered: found,
     scorecard: scorecard(all),
     evidence: all.items as CollectedEvidence[],
     unknowns: all.unknowns as (Unknown & { area: Area })[],
     areas,
-    content,
+    content: dedupeContent(areas.flatMap(a => a.content)),
     identity: {
       logo: logos[0]?.url,
       logos,
@@ -210,6 +227,12 @@ export async function collectCompany(input: string, opts: CollectOptions): Promi
     },
     credits: sc ? sc.spent : null,
   };
+}
+
+/** One entry per content id, first occurrence wins (areas collect into separate lists, see ctxFor). */
+function dedupeContent(items: ContentItem[]): ContentItem[] {
+  const seen = new Set<string>();
+  return items.filter(it => !seen.has(it.id) && Boolean(seen.add(it.id)));
 }
 
 /** Rebuild an EvidenceStore from persisted rows so the deterministic scorecard can be recomputed after a resume. */
