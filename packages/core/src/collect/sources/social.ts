@@ -87,7 +87,7 @@ async function tiktok(ctx: Ctx, handle: string, matchedBy?: string): Promise<voi
     sc.get<any>("/v3/tiktok/profile/videos", { handle }).catch(() => null),
     sc.get<any>("/v3/tiktok/profile/videos", { handle, sort_by: "popular" }).catch(() => null),
   ]);
-  const map = (v: any) => ({ id: String(v.aweme_id), views: num(v.statistics?.play_count), likes: num(v.statistics?.digg_count), comments: num(v.statistics?.comment_count), shares: num(v.statistics?.share_count), saves: num(v.statistics?.collect_count), created: v.create_time as number, hook: clip(v.desc, 160), isAd: Boolean(v.is_ads), url: v.share_url?.split("?")[0] ?? `https://www.tiktok.com/@${handle}/video/${v.aweme_id}`, cover: v.video?.cover?.url_list?.[0] ?? v.video?.origin_cover?.url_list?.[0] ?? v.video?.dynamic_cover?.url_list?.[0], play: v.video?.play_addr?.url_list?.[0] });
+  const map = (v: any) => ({ id: String(v.aweme_id), views: num(v.statistics?.play_count), likes: num(v.statistics?.digg_count), comments: num(v.statistics?.comment_count), shares: num(v.statistics?.share_count), saves: num(v.statistics?.collect_count), created: v.create_time as number, hook: clip(v.desc, 160), isAd: Boolean(v.is_ads), url: v.share_url?.split("?")[0] ?? `https://www.tiktok.com/@${handle}/video/${v.aweme_id}`, cover: browserImage(v.video?.cover, v.video?.origin_cover, v.video?.dynamic_cover), play: v.video?.play_addr?.url_list?.[0] });
   const recent = ((latest?.aweme_list ?? []) as any[]).map(map);
   const top = ((popular?.aweme_list ?? []) as any[]).map(map).sort((a, b) => b.views - a.views);
   const te = ctx.store.add({
@@ -235,4 +235,10 @@ function fmt(n: unknown): string {
 function bestMp4(media: any): string | undefined {
   const variants = (media?.video_info?.variants ?? []) as any[];
   return variants.filter(v => v.content_type === "video/mp4").sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0]?.url;
+}
+
+/** TikTok lists each cover as HEIC first and JPEG last. Most browsers can't show HEIC, and the URLs are signed, so pick the JPEG. */
+function browserImage(...images: any[]): string | undefined {
+  const urls = images.flatMap(i => (i?.url_list ?? []) as string[]).filter(u => typeof u === "string");
+  return urls.find(u => /\.(jpe?g|png|webp)(\?|$)/i.test(u)) ?? urls[0];
 }
