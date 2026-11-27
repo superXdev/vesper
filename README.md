@@ -19,6 +19,8 @@ Every insight cites the evidence it came from (refs like `A3`), and anything Ves
 - pnpm 10.28 (the version in `package.json` `packageManager`)
 - Docker with Compose, for PostgreSQL and Redis
 
+To run Vesper without installing Node.js or pnpm, see [Run with Docker](#run-with-docker).
+
 ## Getting started
 
 From the repo root:
@@ -65,6 +67,60 @@ curl http://localhost:3000/api/health
 {"status":"ok"}
 ```
 
+## Run with Docker
+
+This section runs the whole app in containers: migrations, `api`, the worker and `web`. You only need Docker with Compose 2.24 or later.
+
+1. From the repo root, create your environment file and add any API keys you want to use. Docker works without it, using rule-based analysis only.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Build the images and start the stack.
+
+   ```bash
+   docker compose --profile app up -d --build
+   ```
+
+Open http://localhost:8080. Set `VESPER_WEB_PORT` in `.env` to use another port.
+
+The services start in order:
+
+| Service    | Image        | What it does |
+| ---------- | ------------ | ------------ |
+| `postgres` | `postgres:17-alpine` | Database, stored in the `postgres-data` volume |
+| `redis`    | `redis:7-alpine` | Job queue and progress events, stored in the `redis-data` volume |
+| `migrate`  | `vesper-api` | Applies migrations, then exits |
+| `api`      | `vesper-api` | The API on port 3000, inside the Compose network only |
+| `worker`   | `vesper-api` | Runs research jobs |
+| `web`      | `vesper-web` | nginx serving `web` and proxying `/api` to `api` |
+
+Compose reads API keys and AI settings from `.env`. It replaces `DATABASE_URL`, `REDIS_URL`, `HOST` and `PORT` with container addresses, so you don't need to edit them. The Scrape Creators response cache is kept in the `vesper-cache` volume.
+
+To use the CLI or MCP server with the Docker stack, point them at `web`, which proxies the API:
+
+```bash
+VESPER_API_URL=http://127.0.0.1:8080 pnpm vesper list
+```
+
+To follow the logs or stop the stack:
+
+```bash
+docker compose --profile app logs -f api worker
+docker compose --profile app down
+```
+
+`down` keeps your data. Add `-v` to delete the volumes as well.
+
+> [!NOTE]
+> Inside a container, `localhost` is the container itself. If `OPENAI_COMPATIBLE_BASE_URL` points at a server on your machine, use `http://host.docker.internal:<port>` instead. The `claude-code` and `codex` engines need those CLIs installed, so they aren't available in Docker.
+
+> [!WARNING]
+> The API has no authentication yet. Compose publishes `web` on 127.0.0.1 only. Don't expose it on a public address without a proxy that adds authentication.
+
+A plain `docker compose up -d` still starts only PostgreSQL and Redis, for the `pnpm dev` setup above. Don't run the `app` profile and `pnpm dev` against the same Redis: both workers would take jobs from the same queue.
+
 ## Scripts
 
 Run these from the repo root.
@@ -102,6 +158,7 @@ All apps read `.env` at the repo root. Values already set in the shell take prio
 | `OPENAI_COMPATIBLE_BASE_URL`  | For `openai-compatible` | none                             | Base URL of an OpenAI-compatible server, such as OpenRouter or Ollama. |
 | `OPENAI_COMPATIBLE_API_KEY`   | No       | none                                            | Key for the OpenAI-compatible server, if it needs one. |
 | `VESPER_MCP_ALLOW_RESEARCH`   | No       | unset                                           | Set to `1` to let MCP clients start new research. |
+| `VESPER_WEB_PORT`             | No       | `8080`                                          | Host port for `web` when you [run with Docker](#run-with-docker). |
 
 ## Analysis engines
 
@@ -129,6 +186,9 @@ For `claude-code` and `codex`, Vesper removes `ANTHROPIC_API_KEY` and `OPENAI_AP
 ├── packages/
 │   ├── core/       Collectors, analysis, AI providers, shared types
 │   └── db/         Drizzle schema and migrations
+├── deploy/
+│   └── nginx.conf  nginx config for the web image
+├── Dockerfile      api and web images
 ├── docker-compose.yml
 ├── DESIGN.md       Visual direction for web
 └── turbo.json

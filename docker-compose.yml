@@ -1,5 +1,35 @@
-# Local development services. Ports are offset (5433, 6380) so they don't
-# collide with a Postgres or Redis already running on the host.
+# PostgreSQL and Redis for local development: `docker compose up -d`.
+# Ports are offset (5433, 6380) so they don't collide with a Postgres or Redis already running on the host.
+#
+# The whole app (migrations, API, worker, web) runs under the "app" profile:
+#   docker compose --profile app up -d --build
+# then open http://localhost:8080 (VESPER_WEB_PORT changes the port).
+# The profile keeps a plain `docker compose up -d` from starting a second worker next to `pnpm dev`.
+
+x-app: &app
+  build:
+    context: .
+    target: api
+  image: vesper-api
+  profiles: [app]
+  init: true
+  restart: unless-stopped
+  # API keys and AI settings come from .env. The values below point the apps at the containers instead of the host.
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgres://vesper:vesper@postgres:5432/vesper
+    REDIS_URL: redis://redis:6379
+    HOST: 0.0.0.0
+    PORT: "3000"
+    VESPER_CACHE_DIR: /data/cache
+  volumes:
+    - vesper-cache:/data/cache
+  # Lets an AI endpoint running on the host be reached as http://host.docker.internal:<port>.
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -28,6 +58,50 @@ services:
       interval: 5s
       retries: 10
 
+  migrate:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "../../packages/db/src/migrate.ts"]
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "src/worker.ts"]
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: web
+    image: vesper-web
+    profiles: [app]
+    restart: unless-stopped
+    # Loopback only: the API has no authentication yet.
+    ports:
+      - "127.0.0.1:${VESPER_WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   postgres-data:
   redis-data:
+  vesper-cache:

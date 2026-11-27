@@ -1,0 +1,16 @@
+# Keep the build context small and free of secrets. Dependencies are installed inside the image.
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+**/*.log
+**/*.tsbuildinfo
+**/.eslintcache
+**/__pycache__
+.git
+.env
+.env.*
+!.env.example
+.pi
+.kiro
+brand
