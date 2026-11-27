@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo/masters/vesper-horizontal-dark.svg">
+  <img src="brand/logo/horizontal/vesper-horizontal-black.svg" alt="Vesper logo: a ghost and the Vesper wordmark" height="64">
+</picture>
+
 # Vesper
 
 Vesper researches a company and up to 4 competitors from public information, then shows how they appear to acquire customers, where the market is underserved, and which experiments to run next. This page covers what Vesper does, how to run it locally, and how the repo is organized.
