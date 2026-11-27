@@ -56,7 +56,7 @@ The AI provider variables are listed in the [root README](../../README.md#enviro
 
 ```text
 src/
-├── collect/        Collectors (ported from reverse-engineer-marketing)
+├── collect/        Collectors for public sources
 ├── analyze/        Profile, comparison, opportunities, AI validation
 ├── ai/             Provider adapters
 ├── report/         Markdown report
