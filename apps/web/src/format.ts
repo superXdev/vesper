@@ -95,3 +95,7 @@ export function safeUrl(u?: string | null): string | undefined {
 }
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
+
+const compactFmt = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+/** 1234567 → "1.2M". */
+export const compact = (n: number) => compactFmt.format(n)

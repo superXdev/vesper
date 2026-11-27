@@ -1,5 +1,5 @@
 // Database access for research, runs, snapshots and their evidence.
-import { AREA_LABELS, AREAS, parseTarget, TERMINAL, type Analysis, type Area, type AreaResult, type CompanyInput, type CompanyRef, type Discovered, type EvidenceInput, type EvidenceItem, type ResearchDetail, type ResearchSummary, type RunDetail, type RunStatus, type RunSummary, type Scope } from "@vesper/core";
+import { AREA_LABELS, AREAS, parseTarget, TERMINAL, type Analysis, type Area, type AreaResult, type CompanyContent, type CompanyInput, type CompanyRef, type ContentItem, type Discovered, type EvidenceInput, type EvidenceItem, type ResearchDetail, type ResearchSummary, type RunDetail, type RunStatus, type RunSummary, type Scope } from "@vesper/core";
 import { db, defaultWorkspace, schema as s } from "@vesper/db";
 import { and, asc, count, desc, eq, inArray, lt, ne, sql } from "drizzle-orm";
 
@@ -418,6 +418,30 @@ export async function runEvidence(runId: string, filter: { refs?: string[]; area
     }))
     .map(({ id: _id, ...rest }) => rest as EvidenceItem)
     .sort((a, b) => a.ref.localeCompare(b.ref, "en", { numeric: true }));
+}
+
+// ---- Content reads -------------------------------------------------------------------------
+
+const SOCIAL_PLATFORMS = new Set<ContentItem["platform"]>(["tiktok", "instagram", "youtube", "x", "linkedin"]);
+/** jsonb turns NaN into null, so anything that isn't a finite number counts as missing. */
+const metric = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : -1);
+
+/** Organic posts and videos per company for one run, most viewed first. Ads and Reddit threads are left out. */
+export async function runContent(runId: string): Promise<CompanyContent[]> {
+  const run = await db.query.runs.findFirst({
+    where: eq(s.runs.id, runId),
+    columns: { id: true },
+    with: { snapshots: { with: { company: true }, orderBy: asc(s.snapshots.prefix) } },
+  });
+  if (!run) throw new HttpError(404, "Run not found");
+  return run.snapshots.map(sn => ({
+    domain: sn.company.domain,
+    brand: sn.brand ?? sn.company.name,
+    role: sn.role,
+    items: ((sn.content as ContentItem[] | null) ?? [])
+      .filter(c => SOCIAL_PLATFORMS.has(c.platform) && (c.kind === "video" || c.kind === "post"))
+      .sort((a, b) => metric(b.metrics?.views) - metric(a.metrics?.views) || metric(b.metrics?.likes) - metric(a.metrics?.likes) || (b.date ?? "").localeCompare(a.date ?? "")),
+  }));
 }
 
 export async function latestRunFor(researchId: string, terminalOnly = false) {

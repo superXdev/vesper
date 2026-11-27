@@ -27,6 +27,7 @@ const tabs = [
   { name: 'competitors', label: 'Competitors' },
   { name: 'strategy', label: 'Strategy' },
   { name: 'channels', label: 'Channels' },
+  { name: 'content', label: 'Content' },
   { name: 'opportunities', label: 'Opportunities' },
   { name: 'changes', label: 'Changes' },
 ]

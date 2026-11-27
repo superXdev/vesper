@@ -16,6 +16,7 @@ const router = createRouter({
         { path: 'competitors', name: 'competitors', component: () => import('../views/research/CompetitorsView.vue'), meta: { title: 'Competitors' } },
         { path: 'strategy', name: 'strategy', component: () => import('../views/research/StrategyView.vue'), meta: { title: 'Strategy' } },
         { path: 'channels', name: 'channels', component: () => import('../views/research/ChannelsView.vue'), meta: { title: 'Channels' } },
+        { path: 'content', name: 'content', component: () => import('../views/research/ContentView.vue'), meta: { title: 'Content' } },
         { path: 'opportunities', name: 'opportunities', component: () => import('../views/research/OpportunitiesView.vue'), meta: { title: 'Opportunities' } },
         { path: 'changes', name: 'changes', component: () => import('../views/research/ChangesView.vue'), meta: { title: 'Changes' } },
       ],

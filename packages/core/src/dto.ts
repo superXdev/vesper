@@ -1,6 +1,9 @@
 // API response shapes shared by the API, web app, CLI and MCP server.
 // Type-only: safe to import from browser code.
 import type { Analysis, Level } from "./analyze/types.js";
+import type { ContentItem } from "./collect/evidence.js";
+
+export type { ContentItem };
 
 export type RunStatus = "queued" | "running" | "analyzing" | "completed" | "partial" | "failed" | "cancelled";
 export type Scope = "full" | "strategy" | "channels" | "seo_content" | "ads_creative" | "pricing_positioning";
@@ -112,6 +115,15 @@ export interface EvidenceItem {
   /** Days since capture. */
   ageDays: number;
   data: unknown;
+}
+
+/** One company's organic social posts and videos from a run, most viewed first. */
+export interface CompanyContent {
+  domain: string;
+  brand: string;
+  role: "target" | "competitor";
+  /** Items without a view count (LinkedIn, Instagram images) come last, by likes. */
+  items: ContentItem[];
 }
 
 export interface ExperimentTask {

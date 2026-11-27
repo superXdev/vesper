@@ -136,6 +136,8 @@ export const app = new Hono()
     const refs = q.refs?.split(",").map(r => r.trim()).filter(r => /^[A-Ea-e]\d{1,5}$/.test(r));
     return c.json(await repo.runEvidence(c.req.valid("param").id, { refs, area: q.area, domain: q.domain }));
   })
+  /** Organic social posts and videos per company, most viewed first. */
+  .get("/api/runs/:id/content", zValidator("param", uuid), async c => c.json(await repo.runContent(c.req.valid("param").id)))
   /** Server-sent progress. Sends a snapshot first, then live events until the run finishes. */
   .get("/api/runs/:id/events", zValidator("param", uuid), async c => {
     const { id } = c.req.valid("param");
